@@ -66,7 +66,7 @@ export async function sendQuestionEmailToLawyer(lawyerId: string, questionId: st
   };
 
   void emailPayload;
-  return { ok: true };
+  return { ok: false, reason: "Email delivery is not configured; question remains available in the lawyer cabinet." };
 }
 
 export async function sendQuestionTelegramToLawyer(lawyerId: string, questionId: string) {

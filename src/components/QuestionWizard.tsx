@@ -45,6 +45,7 @@ export function QuestionWizard({
   const [userName, setUserName] = useState("");
   const [userEmail, setUserEmail] = useState("");
   const [personalDataConsent, setPersonalDataConsent] = useState(false);
+  const [publicationConsent,setPublicationConsent]=useState(false);
   const [fileError, setFileError] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
   const openedTracked = useRef(false);
@@ -106,6 +107,7 @@ export function QuestionWizard({
       formData.set("serviceId", selectedService.id);
       formData.set("sourcePage", sourcePage);
       formData.set("personalDataConsent", personalDataConsent ? "on" : "off");
+      formData.set("publicationConsent", publicationConsent?"on":"off");
       formData.set("scenarioId", questionContext?.scenario ?? "");
       formData.set("clarificationAnswers", JSON.stringify(compactQuestionContext(questionContext, lawyerId)));
       formData.set("attachment", attachment);
@@ -124,6 +126,7 @@ export function QuestionWizard({
           serviceId: selectedService.id,
           sourcePage,
           personalDataConsent,
+          publicationConsent,
           scenarioId: questionContext?.scenario,
           clarificationAnswers: compactQuestionContext(questionContext, lawyerId)
         })
@@ -144,6 +147,7 @@ export function QuestionWizard({
     setUserName("");
     setUserEmail("");
     setPersonalDataConsent(false);
+    setPublicationConsent(false);
     setFileError("");
     if (fileRef.current) fileRef.current.value = "";
     sendAnalyticsEvent({
@@ -168,7 +172,7 @@ export function QuestionWizard({
           <input value={userName} onChange={(event) => setUserName(event.target.value)} required className="w-full min-w-0 rounded-md border border-line px-3 py-2 outline-none focus:border-trust" />
         </label>
         <label className="grid min-w-0 gap-1 text-sm font-medium text-zinc-700">
-          Почта для уведомления
+          Электронная почта (для входа в кабинет укажите почту своей учётной записи)
           <input value={userEmail} onChange={(event) => setUserEmail(event.target.value)} type="email" required className="w-full min-w-0 rounded-md border border-line px-3 py-2 outline-none focus:border-trust" />
         </label>
       </div>
@@ -219,7 +223,9 @@ export function QuestionWizard({
         {fileError ? <span className="text-xs font-medium text-red-600">{fileError}</span> : null}
       </label>
       <Checkbox checked={personalDataConsent} onChange={setPersonalDataConsent} required label="Согласен на обработку персональных данных." />
-      <QuestionButton disabled={status === "submitting" || !personalDataConsent}>
+      <Checkbox checked={publicationConsent} onChange={setPublicationConsent} required label="Согласен на публичное размещение обезличенного вопроса после модерации. Не указываю персональные данные третьих лиц." />
+      <p className="text-xs text-zinc-600">Ответ доступен после модерации на странице вопроса. Если вы вошли в свой аккаунт, вопрос сохранится также в кабинете. Почтовая доставка пока не подключена.</p>
+      <QuestionButton disabled={status === "submitting" || !personalDataConsent || !publicationConsent}>
         {status === "submitting" ? "Отправляем вопрос" : "Отправить вопрос"}
       </QuestionButton>
       {message ? <p className={status === "success" ? "break-words text-sm font-medium text-leaf" : "break-words text-sm font-medium text-red-700"}>{message}</p> : null}

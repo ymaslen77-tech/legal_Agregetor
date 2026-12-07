@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import {ownedQuestionWhere,questionProgress} from "@/lib/knowledge-question-account";
 import {currentClaims,affectedKnowledgeRoutes,KNOWLEDGE_CLAIMS} from "@/data/knowledge-claims";
 import {KNOWLEDGE_DEMAND_SNAPSHOT} from "@/data/knowledge-demand";
 import {dutyExpiry,isDutyLeaseCurrent,dutyPublicWhere,DUTY_LEASE_MS} from "@/lib/lawyer-duty-presence";
@@ -21,3 +22,9 @@ assert.equal(isDutyLeaseCurrent(dutyExpiry(true,now),new Date(now.getTime()+DUTY
 assert.equal(dutyPublicWhere(now).isVerified,true);
 assert.equal(dutyPublicWhere(now).blocked,false);
 console.log("Claim freshness, affected routes, demand totals and duty expiry passed");
+
+assert.deepEqual(ownedQuestionWhere("u1"),{ownerId:"u1"});
+assert.throws(()=>ownedQuestionWhere(" "));
+assert.equal(questionProgress("MODERATION","PENDING",1),"На модерации");
+assert.equal(questionProgress("PUBLISHED","APPROVED",1),"Получен ответ");
+assert.equal(questionProgress("PUBLISHED","APPROVED",0),"Ожидает ответа");

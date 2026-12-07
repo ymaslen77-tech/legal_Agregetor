@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import {getCurrentUser} from "@/lib/server-auth";
 import { hasForbiddenContact, redactForbiddenContacts } from "@/lib/contact-safety";
 import { prisma } from "@/lib/prisma";
 import { getQuestions, searchPublicQuestions } from "@/lib/repositories";
@@ -44,12 +45,12 @@ const questionSchema = z.object({
   isAnonymous: z.boolean().default(false),
   notificationsEnabled: z.boolean().default(true),
   personalDataConsent: z.literal(true),
-  publicationConsent: z.boolean().optional(),
+  publicationConsent: z.literal(true),
   thirdPartyDataConsent: z.boolean().optional()
 });
 
 const moderationSuccessMessage =
-  "Вопрос сохранен и отправлен на модерацию. Публичная версия появится только после проверки и качественного ответа юриста.";
+  "Вопрос сохранён и отправлен на модерацию. После публикации юрист сможет ответить; срок ответа не гарантируется.";
 const validationErrorMessage = "Проверьте обязательные поля формы.";
 const saveErrorMessage = "Не удалось сохранить вопрос. Проверьте, что PostgreSQL запущен, и попробуйте еще раз.";
 
@@ -122,6 +123,9 @@ export async function POST(request: Request) {
   }
 
   const data = parsed.data;
+  const sessionUser=await getCurrentUser();
+  const owner=sessionUser?.role==="USER"?sessionUser:null;
+  if(owner&&owner.email.trim().toLowerCase()!==data.userEmail.trim().toLowerCase())return NextResponse.json({ok:false,message:"Для сохранения в кабинете укажите почту своей учётной записи."},{status:400});
   const rawText = data.rawText || data.text;
   const publicTextInput = data.enrichedText || data.text;
   const publicTitleInput = data.enrichedTitle || data.title || titleFromText(publicTextInput);
@@ -186,9 +190,11 @@ export async function POST(request: Request) {
           editorReviewedAt: null,
           indexabilityReason: "Ожидает ручной модерации, ответа юриста и quality gate.",
           userName: safeUserName,
-          userEmail: data.userEmail,
+          userEmail: owner?.email??data.userEmail,
+          ownerId: owner?.id??null,
+          publicationConsentAt: new Date(),
           isAnonymous: data.isAnonymous,
-          notificationsEnabled: data.notificationsEnabled,
+          notificationsEnabled: false,
           cityId: data.cityId,
           serviceId: data.serviceId,
           sourcePage: data.sourcePage || null,
@@ -234,7 +240,8 @@ export async function POST(request: Request) {
         qualityStatus: question.qualityStatus,
         preliminaryAnswerStatus: question.preliminaryAnswerStatus,
         isIndexable: false,
-        message: moderationSuccessMessage
+        savedToAccount: Boolean(owner),
+        message: moderationSuccessMessage+(owner?" Следите за ответом в разделе «Вопросы юристам» личного кабинета.":" Ответ после проверки появится на публичной странице вопроса.")
       },
       { status: 201 }
     );
@@ -267,7 +274,8 @@ function questionValidationMessage(error: z.ZodError) {
     userEmail: "email",
     cityId: "город",
     serviceId: "категорию",
-    personalDataConsent: "согласие на обработку данных"
+    personalDataConsent: "согласие на обработку данных",
+    publicationConsent: "согласие на публикацию обезличенного вопроса"
   };
   const failed = Object.keys(fields).map((field) => names[field] ?? field);
   return failed.length ? `Проверьте поля: ${failed.join(", ")}.` : validationErrorMessage;
@@ -310,7 +318,8 @@ async function readMultipartQuestion(request: Request) {
       clarificationAnswers: parseClarificationAnswers(formData.get("clarificationAnswers")),
       isAnonymous: formData.get("isAnonymous") === "on",
       notificationsEnabled: String(formData.get("notificationsEnabled") ?? "true") !== "false",
-      personalDataConsent: formData.get("personalDataConsent") === "on"
+      personalDataConsent: formData.get("personalDataConsent") === "on",
+      publicationConsent: formData.get("publicationConsent") === "on"
     },
     attachment: isUploadFile(attachment) ? attachment : null
   };

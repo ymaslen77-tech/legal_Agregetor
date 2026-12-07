@@ -62,12 +62,12 @@ export async function POST(request: Request) {
 
   const question = await prisma.question.findUnique({
     where: { id: data.questionId },
-    select: { id: true, status: true }
+    select: { id: true, status: true, qualityStatus:true }
   });
   if (!question) {
     return NextResponse.json({ ok: false, message: "Question not found." }, { status: 404 });
   }
-  if (question.status !== "PUBLISHED") {
+  if (question.status !== "PUBLISHED" || question.qualityStatus!=="APPROVED") {
     return NextResponse.json({ ok: false, message: "Answering is available only after question publication." }, { status: 409 });
   }
 
