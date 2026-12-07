@@ -33,3 +33,11 @@ assert.equal(KNOWLEDGE_DEMAND_SNAPSHOT.signals.length,43);
 assert.equal(new Set(KNOWLEDGE_DEMAND_SNAPSHOT.signals.map(s=>s.area)).size,19);
 assert.equal(new Set(KNOWLEDGE_DEMAND_SNAPSHOT.signals.map(s=>s.id)).size,43);
 for(const signal of KNOWLEDGE_DEMAND_SNAPSHOT.signals){assert.ok(signal.matches>=0);assert.ok(signal.matches<=(KNOWLEDGE_DEMAND_SNAPSHOT.areas.find(a=>a.id===signal.area)?.questions??-1));}
+
+assert.equal(KNOWLEDGE_CLAIMS.length,3);
+for(const claim of KNOWLEDGE_CLAIMS){
+  for(const path of claim.routes){assert.ok(currentClaims(path,"2026-12-08").some(item=>item.id===claim.id));assert.ok(!currentClaims(path,"2026-12-08",[claim.id]).some(item=>item.id===claim.id));}
+  assert.ok(claim.title.length>0&&claim.practicalSteps.length>0&&claim.questionQuery.length>0);
+  assert.ok(new Set(claim.sources.filter(s=>s.access==="TEXT_READ").map(s=>s.publisher)).size>=3);
+}
+assert.equal(new Set(KNOWLEDGE_CLAIMS.map(c=>c.id)).size,3);
