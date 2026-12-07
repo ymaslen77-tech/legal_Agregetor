@@ -9,6 +9,7 @@ import {
   searchSite,
   type SearchResultType
 } from "@/lib/site-search";
+import { normalizeKnowledgeQuery } from "@/lib/knowledge-search";
 import { getLawyers, searchPublicQuestions } from "@/lib/repositories";
 
 export const dynamic = "force-dynamic";
@@ -18,7 +19,7 @@ const suggestionTypes: SearchResultType[] = ["situation", "instruction", "docume
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
-  const query = (url.searchParams.get("q") ?? "").trim();
+  const query = normalizeKnowledgeQuery(url.searchParams.get("q")??undefined);
   const hints = getPopularSearchHints().slice(0, 5);
 
   if (query.length < minQueryLength) {
@@ -38,7 +39,7 @@ export async function GET(request: Request) {
     searchPublicQuestions(query, { take: 8 }).catch(() => []),
     getLawyers({ take: 8 }).catch(() => [])
   ]);
-  const extraResults = [...buildQuestionSearchResults(questionResults), ...buildLawyerSearchResults(lawyers)];
+  const extraResults = [...buildQuestionSearchResults(questionResults.filter(question=>question.answers.length>0)), ...buildLawyerSearchResults(lawyers)];
   const results = searchSite(query, 50, extraResults);
   const groups = groupSearchResults(query, results, { limitPerGroup: 2, types: suggestionTypes }).map((group) => ({
     ...group,
@@ -63,5 +64,6 @@ function getSuggestionMoreHref(type: SearchResultType, query: string) {
 
   if (type === "question") return `/questions/?q=${encodedQuery}`;
   if (type === "document") return `/documents/`;
-  return `/problems/`;
+  if (type === "lawyer") return `/lawyers/`;
+  return `/problems/?q=${encodedQuery}`;
 }
