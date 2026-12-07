@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import {LawyerDutyControl} from "@/components/lawyer-cabinet/LawyerDutyControl";
 import {
   BarChart3,
   BriefcaseBusiness,
@@ -44,7 +45,7 @@ export function LawyerCabinetShell({ email, children }: { email: string; childre
       <LawyerCabinetSidebar opened={opened} onClose={() => setOpened(false)} />
       <div className="lg:pl-80">
         <LawyerCabinetHeader email={email} onMenu={() => setOpened(true)} />
-        <div className="px-4 py-6 sm:px-6 lg:px-8">{children}</div>
+        <div className="px-4 py-6 sm:px-6 lg:px-8"><LawyerDutyControl/>{children}</div>
       </div>
     </div>
   );

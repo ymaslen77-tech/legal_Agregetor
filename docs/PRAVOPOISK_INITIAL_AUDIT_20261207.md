@@ -1,0 +1,21 @@
+# Первичный аудит — 07.12.2026
+Read-only запросы Neon в импортированной БД pravopoisk_import_20261014: 171643 вопросов и столько же ответов, 76 рубрик, 48913 флагов индексации, 60528 флагов проверенных правовых ссылок, 216 активных неблокированных профилей с флагом верификации, 6 Article и 3 LegalSource. У всех 171643 пар выполняются текущие формальные публичные фильтры, дублей с флагом isDuplicate нет. Это требует содержательного аудита, не доказывает отсутствие дублей или правомерность использования. Не проверены реальные юристы, production, лицензии корпуса или фактический индекс. БД не изменена.
+## Исправления
+- /problems/ раньше игнорировал q. Подключены штатное ранжирование, группы и разрешённые Q&A с ответами; поиск ограничен 250 символами, одинаковый URL не дублируется, параметры не индексируются. Бесплатный вопрос через штатную форму без автоматической передачи текста запроса.
+- /questions/ и inline-блок: убраны постоянные 35 онлайн, 5 минут и +4067 ответов. Счётчик ответов берётся из существующих фильтров БД с публичным родительским вопросом. Профили показаны как каталог без зелёной отметки онлайн. Нулевые/резервные метрики не подтверждают фактическую доступность. Реальный heartbeat, очереди и E2E ответа ещё не реализованы.
+- QuestionModal: обычному вопросу не подставляется семейная тема.
+- Источники политики: https://www.garant.ru/company/disclaimer/ и https://developers.google.com/search/docs/fundamentals/creating-helpful-content подтверждены поиском. Не загружать авторские материалы без необходимых прав.
+- Остались правовой и лицензионный аудит Q&A, реестр тезисов, кластеризация, расширение поиска (полнотекстовое индексирование и релевантность), присутствие юристов, и production-проверка. PR #40 отдельно. Не считать текущий шаг полной разработкой.
+
+## 08.12.2026: implementation pilot
+- Existing search/SEO route CI on 068e6e9 succeeded. Ten title-pattern cohorts measured read-only across scoped services. Counts overlap; areas reuse historical counts, not a new full classification. No individual question text persisted.
+- Added versioned claim registry (one proposition, TK art.136 parts 6–8, checked 08.12.2026). Consultant and SudAct full text; Rostруд PDF extracted text, screenshot unavailable. GARANT direct access unavailable, indexed snippet not counted. Source-change dependency and freshness filter implemented; automated law-change ingestion NOT implemented.
+- Integrated original wage-schedule guidance into existing route, related question search, free-question widget on home and problem pages. No new competing canonical pages. Existing generators unchanged.
+- Additive nullable duty lease, verified active approved non-synthetic lawyer only, authenticated opt-in heartbeat 30s/TTL 90s, no-store public aggregate and no fake counts. New migration not applied. Browser/DB E2E and real free-question answer delivery not yet accepted. Production unchanged.
+
+### Question account flow
+- Additive ownerId and publicationConsentAt migration; new questions linked only by authenticated USER id and matching account email. No historical ownership backfill, no public exposure of owner identity. Explicit publication consent in JSON/multipart. Current scope is moderated public Q&A, not private chat. Real cabinet reads own questions and moderated answers only, no false delivery. New incoming queue excludes already answered and imported historical questions. Email provider absent; placeholder now returns failure, not fake successful delivery. Actual notification delivery and browser acceptance remain required.
+
+### Expanded demand and acceptance
+- 43 reproducible title signals across all 19 areas, SQL script outputs aggregates only. The area totals equal 171643; multiple signals may overlap. No legal classification or corpus publication acceptance follows from this scan.
+- Guest receives a link after submission, account holder receives cabinet link. Answers suppressed in personal cabinet if question is no longer public/approved. Added dedicated migration and end-to-end CI on isolated PostgreSQL: duty lease, noindex search results, consent, session ownership, moderator publication, actual answer submission and approval, second-user isolation. Test data synthetic, no email transport or production database. Await actual CI result.

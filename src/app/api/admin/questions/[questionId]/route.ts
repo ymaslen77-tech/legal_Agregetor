@@ -65,6 +65,7 @@ export async function PATCH(request: Request, { params }: RouteProps) {
   }
 
   if (data.action === "publish") {
+    if(question.ownerId&&!question.publicationConsentAt)return NextResponse.json({ok:false,message:"Отсутствует согласие на публикацию."},{status:409});
     const slug = data.slug || question.slug;
     if (await isReservedQuestionCategorySlug(slug)) {
       return NextResponse.json({ ok: false, message: "Question slug conflicts with a city or service category." }, { status: 409 });

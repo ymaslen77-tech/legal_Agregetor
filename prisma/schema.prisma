@@ -288,6 +288,7 @@ model User {
   updatedAt    DateTime @updatedAt
 
   savedLegalDocuments SavedLegalDocument[]
+  ownedQuestions Question[] @relation("QuestionOwner")
   lawyer Lawyer?
   adminAuditLogs AdminAuditLog[] @relation("AdminAuditLogs")
   moderationLogs ModerationLog[] @relation("ModerationLogs")
@@ -319,6 +320,7 @@ model Lawyer {
   blocked           Boolean      @default(false)
   profileStatus     LawyerProfileStatus @default(PENDING)
   consentToNotifications Boolean @default(true)
+  dutyAvailableUntil DateTime?
   createdAt         DateTime     @default(now())
   updatedAt         DateTime     @updatedAt
 
@@ -344,6 +346,7 @@ model Lawyer {
   @@index([slug])
   @@index([isVerified, rating])
   @@index([active, blocked, profileStatus])
+  @@index([dutyAvailableUntil])
 }
 
 model LawyerProfile {
@@ -516,6 +519,8 @@ model Question {
   serviceId   String?
   userName    String
   userEmail   String?
+  ownerId     String?
+  publicationConsentAt DateTime?
   isAnonymous Boolean @default(false)
   notificationsEnabled Boolean @default(true)
   summary     String?
@@ -534,6 +539,7 @@ model Question {
   city    City?    @relation(fields: [cityId], references: [id])
   service Service? @relation(fields: [serviceId], references: [id])
   answers Answer[]
+  owner User? @relation("QuestionOwner", fields: [ownerId], references: [id], onDelete: SetNull)
   trustScores QuestionTrustScore[]
   reports ContentReport[] @relation("QuestionReports")
   attachments QuestionAttachment[]
@@ -544,6 +550,7 @@ model Question {
   @@index([status, qualityStatus, createdAt])
   @@index([isIndexable, trustScore])
   @@index([scenarioId])
+  @@index([ownerId, createdAt])
 }
 
 model Answer {

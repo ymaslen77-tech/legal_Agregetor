@@ -339,9 +339,9 @@ function OnlineLawyersInlineBanner({ lawyers }: { lawyers: Lawyer[] }) {
     <aside className="rounded-lg border border-trust/20 bg-white p-5 shadow-sm">
       <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
         <div className="min-w-0">
-          <p className="text-sm font-semibold uppercase tracking-wide text-trust">Юристы онлайн</p>
-          <h3 className="mt-1 text-2xl font-semibold text-ink">Получите ответ юриста в течение 5 минут</h3>
-          <p className="mt-2 text-sm leading-6 text-zinc-600">Выберите специалиста из списка или отправьте вопрос всем доступным юристам.</p>
+          <p className="text-sm font-semibold uppercase tracking-wide text-trust">Помощь юристов</p>
+          <h3 className="mt-1 text-2xl font-semibold text-ink">Задайте вопрос юристу бесплатно</h3>
+          <p className="mt-2 text-sm leading-6 text-zinc-600">Посмотрите профили или отправьте вопрос на модерацию. Время ответа не гарантируется.</p>
         </div>
         <div className="shrink-0">
           <QuestionModal sourcePage="/questions/" label="Задать вопрос юристу" />
@@ -362,14 +362,13 @@ function OnlineLawyersInlineBanner({ lawyers }: { lawyers: Lawyer[] }) {
                     height={44}
                     className="h-11 w-11 rounded-full object-cover"
                   />
-                  <span className="online-status-dot absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-white bg-emerald-500" aria-hidden="true" />
                 </span>
               ) : (
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-xs font-semibold text-trust">{getLawyerInitials(fullName)}</span>
               )}
               <span className="min-w-0">
                 <span className="block truncate text-sm font-semibold text-ink group-hover:text-trust">{fullName}</span>
-                <span className="block text-xs text-zinc-500">онлайн</span>
+                <span className="block text-xs text-zinc-500">Профиль специалиста</span>
               </span>
             </Link>
           );

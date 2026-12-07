@@ -630,22 +630,22 @@ export async function getQuestionPublicStats() {
   const fallback = {
     questionsCount: questions.filter(isPublicQuestion).length,
     answersCount: questions.filter(isPublicQuestion).reduce((sum, question) => sum + toPublicQuestion(question).answers.length, 0),
-    lawyersOnlineCount: 35,
-    averageAnswerTimeMinutes: 5
+    lawyersOnlineCount: null,
+    averageAnswerTimeMinutes: null
   };
 
   return withFallback(
     async () => {
       const [questionsCount, answersCount] = await Promise.all([
         prisma.question.count({ where: getPublicQuestionWhere() }),
-        prisma.answer.count({ where: getPublicAnswerWhere() })
+        prisma.answer.count({ where: { ...getPublicAnswerWhere(), question: getPublicQuestionWhere() } })
       ]);
 
       return {
         questionsCount,
         answersCount,
-        lawyersOnlineCount: 35,
-        averageAnswerTimeMinutes: 5
+        lawyersOnlineCount: null,
+        averageAnswerTimeMinutes: null
       };
     },
     fallback

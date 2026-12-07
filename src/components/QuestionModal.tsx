@@ -102,7 +102,7 @@ export function QuestionModal({
                 defaultServiceId={defaultServiceId}
                 defaultServiceSlug={defaultServiceSlug}
                 lawyerId={lawyerId}
-                initialTitle={context?.documentTitle ? `Проверка документа: ${context.documentTitle}` : "Вопрос по семейной ситуации"}
+                initialTitle={context?.documentTitle ? `Проверка документа: ${context.documentTitle}` : ""}
                 initialText={questionText(context)}
                 questionContext={context}
                 compact

@@ -10,7 +10,7 @@ export const metadata = {
 export default async function LawyerQuestionsPage() {
   const questions = await prisma.question
     .findMany({
-      where: { status: "PUBLISHED", qualityStatus: "APPROVED" },
+      where: { status: "PUBLISHED", qualityStatus: "APPROVED", publicationConsentAt:{not:null}, answers:{none:{status:{in:["PUBLISHED","MODERATION"]}}} },
       include: { city: true, service: true, answers: { select: { id: true } } },
       orderBy: [{ publishedAt: "desc" }, { createdAt: "desc" }],
       take: 30
@@ -20,7 +20,7 @@ export default async function LawyerQuestionsPage() {
   return (
     <LawyerPlaceholderPage
       title="Вопросы для ответа"
-      description="Здесь будут опубликованные вопросы пользователей, на которые вы сможете ответить после подключения полноценного модуля."
+      description="Новые вопросы после модерации, на которые ещё не поступил ответ. Первичный ответ бесплатный."
     >
       <LawyerQuestionsMock
         questions={questions.map((question) => ({

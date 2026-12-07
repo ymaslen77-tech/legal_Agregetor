@@ -96,11 +96,8 @@ export default async function QuestionsPage({ searchParams }: PageProps) {
   const searchQuery = (getSingleParam(params.q) ?? "").trim();
   const [questions, questionCategories, qnaStats, lawyers] = await Promise.all([getQuestions(), getQuestionCategoryStats(), getQuestionPublicStats(), getLawyers()]);
   const publicQuestions = questions.filter((question) => question.status === "PUBLISHED" && (question.qualityStatus ?? question.moderationStatus) === "APPROVED");
-  const onlineLawyers = selectOnlineLawyerAvatars(lawyers, 10);
-  // Публичных ответов в открытом разделе показываем чуть больше числа вопросов
-  // (у части вопросов несколько ответов). Считается от живого числа вопросов,
-  // поэтому растёт автоматически вместе с ними.
-  const publicAnswersCount = qnaStats.questionsCount + 4067;
+  const featuredLawyers = selectFeaturedLawyerAvatars(lawyers, 10);
+  const publicAnswersCount = qnaStats.answersCount;
 
   let searchResults: Question[] = [];
   let searchHasMore = false;
@@ -134,7 +131,7 @@ export default async function QuestionsPage({ searchParams }: PageProps) {
               Бесплатная консультация юриста онлайн
             </h1>
             <p className="mt-5 max-w-3xl text-lg leading-8 text-zinc-700">
-              Задайте вопрос и получите первичный разбор ситуации, оценку сроков, рисков и список нужных документов. Среднее время ответа специалиста 5 минут.
+              Задайте вопрос и получите первичный разбор ситуации, оценку сроков, рисков и список нужных документов. Вопрос поступит на модерацию, затем его смогут увидеть юристы. Время ответа зависит от их доступности.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <QuestionModal sourcePage="/questions/" label="Задать вопрос юристу бесплатно" />
@@ -143,7 +140,7 @@ export default async function QuestionsPage({ searchParams }: PageProps) {
               <StatCard value={`${qnaStats.questionsCount}`} label="публичных вопросов после модерации" />
               <StatCard value={`${publicAnswersCount}`} label="ответов юристов в открытом разделе" />
             </div>
-            <OnlineLawyerAvatars lawyers={onlineLawyers} totalOnline={qnaStats.lawyersOnlineCount} />
+            <FeaturedLawyerAvatars lawyers={featuredLawyers} />
           </div>
 
           <div id="question" className="min-w-0 scroll-mt-28">
@@ -167,7 +164,7 @@ export default async function QuestionsPage({ searchParams }: PageProps) {
         {searchQuery.length >= 2 ? (
           <QuestionSearchResults query={searchQuery} initialQuestions={searchResults} initialHasMore={searchHasMore} />
         ) : (
-          <QuestionsList questions={publicQuestions} categories={questionCategories} initialCategorySlug={initialCategorySlug} onlineLawyers={onlineLawyers} />
+          <QuestionsList questions={publicQuestions} categories={questionCategories} initialCategorySlug={initialCategorySlug} onlineLawyers={featuredLawyers} />
         )}
       </div>
 
@@ -202,15 +199,15 @@ function StatCard({ value, label }: { value: string; label: string }) {
   );
 }
 
-function OnlineLawyerAvatars({ lawyers, totalOnline }: { lawyers: Lawyer[]; totalOnline: number }) {
+function FeaturedLawyerAvatars({ lawyers }: { lawyers: Lawyer[] }) {
   if (lawyers.length === 0) return null;
 
   return (
     <div className="mt-5 rounded-lg border border-line bg-white p-4 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-sm font-semibold text-ink">{totalOnline} юристов онлайн</p>
-          <p className="mt-1 text-xs leading-5 text-zinc-500">Показываем часть специалистов, которые сейчас могут ответить.</p>
+          <p className="text-sm font-semibold text-ink">Специалисты из каталога</p>
+          <p className="mt-1 text-xs leading-5 text-zinc-500">Можно изучить профили. Статус присутствия онлайн пока не определяется.</p>
         </div>
         <Link href="/lawyers/" className="text-xs font-semibold text-trust hover:text-ink">
           Все юристы
@@ -231,7 +228,6 @@ function OnlineLawyerAvatars({ lawyers, totalOnline }: { lawyers: Lawyer[]; tota
                   height={56}
                   className="h-14 w-14 rounded-full border border-line object-cover shadow-sm transition group-hover:border-trust"
                 />
-                <span className="online-status-dot absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-white bg-emerald-500" aria-hidden="true" />
               </span>
               <span className="block w-full max-w-[7rem] text-center">
                 <span className="block text-xs font-semibold leading-4 text-ink">
@@ -248,7 +244,7 @@ function OnlineLawyerAvatars({ lawyers, totalOnline }: { lawyers: Lawyer[]; tota
   );
 }
 
-function selectOnlineLawyerAvatars(lawyers: Lawyer[], limit: number) {
+function selectFeaturedLawyerAvatars(lawyers: Lawyer[], limit: number) {
   const seenPhotos = new Set<string>();
   const seenNames = new Set<string>();
 
@@ -262,18 +258,7 @@ function selectOnlineLawyerAvatars(lawyers: Lawyer[], limit: number) {
       seenNames.add(nameKey);
       return true;
     })
-    .sort((lawyerA, lawyerB) => stableHash(`${lawyerA.slug}:online`) - stableHash(`${lawyerB.slug}:online`))
     .slice(0, limit);
-}
-
-function stableHash(value: string) {
-  let hash = 0;
-
-  for (let index = 0; index < value.length; index += 1) {
-    hash = (hash * 31 + value.charCodeAt(index)) >>> 0;
-  }
-
-  return hash;
 }
 
 function getLawyerFullName(lawyer: Lawyer) {
