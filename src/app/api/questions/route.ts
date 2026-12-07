@@ -241,6 +241,7 @@ export async function POST(request: Request) {
         preliminaryAnswerStatus: question.preliminaryAnswerStatus,
         isIndexable: false,
         savedToAccount: Boolean(owner),
+        questionSlug: question.slug,
         message: moderationSuccessMessage+(owner?" Следите за ответом в разделе «Вопросы юристам» личного кабинета.":" Ответ после проверки появится на публичной странице вопроса.")
       },
       { status: 201 }

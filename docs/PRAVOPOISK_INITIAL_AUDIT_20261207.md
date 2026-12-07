@@ -15,3 +15,7 @@ Read-only запросы Neon в импортированной БД pravopoisk_
 
 ### Question account flow
 - Additive ownerId and publicationConsentAt migration; new questions linked only by authenticated USER id and matching account email. No historical ownership backfill, no public exposure of owner identity. Explicit publication consent in JSON/multipart. Current scope is moderated public Q&A, not private chat. Real cabinet reads own questions and moderated answers only, no false delivery. New incoming queue excludes already answered and imported historical questions. Email provider absent; placeholder now returns failure, not fake successful delivery. Actual notification delivery and browser acceptance remain required.
+
+### Expanded demand and acceptance
+- 43 reproducible title signals across all 19 areas, SQL script outputs aggregates only. The area totals equal 171643; multiple signals may overlap. No legal classification or corpus publication acceptance follows from this scan.
+- Guest receives a link after submission, account holder receives cabinet link. Answers suppressed in personal cabinet if question is no longer public/approved. Added dedicated migration and end-to-end CI on isolated PostgreSQL: duty lease, noindex search results, consent, session ownership, moderator publication, actual answer submission and approval, second-user isolation. Test data synthetic, no email transport or production database. Await actual CI result.

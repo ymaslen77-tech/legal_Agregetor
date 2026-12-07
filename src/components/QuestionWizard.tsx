@@ -38,6 +38,8 @@ export function QuestionWizard({
 }: QuestionWizardProps) {
   const [status, setStatus] = useState<SubmitStatus>("idle");
   const [message, setMessage] = useState("");
+  const [questionSlug,setQuestionSlug]=useState("");
+  const [savedToAccount,setSavedToAccount]=useState(false);
   const [title, setTitle] = useState(initialTitle);
   const [text, setText] = useState(initialText);
   const [cityId, setCityId] = useState(defaultCityId ?? "");
@@ -132,7 +134,7 @@ export function QuestionWizard({
         })
       });
     }
-    const result = (await response.json().catch(() => null)) as { id?: string; message?: string } | null;
+    const result = (await response.json().catch(() => null)) as { id?: string; message?: string;questionSlug?:string;savedToAccount?:boolean } | null;
 
     if (!response.ok) {
       setStatus("error");
@@ -141,6 +143,7 @@ export function QuestionWizard({
     }
 
     setStatus("success");
+    setQuestionSlug(result?.questionSlug??"");setSavedToAccount(result?.savedToAccount===true);
     setMessage(result?.message || "Вопрос отправлен на модерацию.");
     setTitle("");
     setText("");
@@ -228,6 +231,7 @@ export function QuestionWizard({
       <QuestionButton disabled={status === "submitting" || !personalDataConsent || !publicationConsent}>
         {status === "submitting" ? "Отправляем вопрос" : "Отправить вопрос"}
       </QuestionButton>
+      {status==="success"&&questionSlug?<p className="text-sm"><a className="text-trust underline" href={savedToAccount?"/account/questions/":"/questions/"+encodeURIComponent(questionSlug)+"/"}>{savedToAccount?"Открыть мои вопросы":"Ссылка на вопрос (станет доступна после публикации)"}</a></p>:null}
       {message ? <p className={status === "success" ? "break-words text-sm font-medium text-leaf" : "break-words text-sm font-medium text-red-700"}>{message}</p> : null}
     </form>
   );

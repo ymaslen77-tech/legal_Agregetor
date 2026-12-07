@@ -28,3 +28,8 @@ assert.throws(()=>ownedQuestionWhere(" "));
 assert.equal(questionProgress("MODERATION","PENDING",1),"На модерации");
 assert.equal(questionProgress("PUBLISHED","APPROVED",1),"Получен ответ");
 assert.equal(questionProgress("PUBLISHED","APPROVED",0),"Ожидает ответа");
+
+assert.equal(KNOWLEDGE_DEMAND_SNAPSHOT.signals.length,43);
+assert.equal(new Set(KNOWLEDGE_DEMAND_SNAPSHOT.signals.map(s=>s.area)).size,19);
+assert.equal(new Set(KNOWLEDGE_DEMAND_SNAPSHOT.signals.map(s=>s.id)).size,43);
+for(const signal of KNOWLEDGE_DEMAND_SNAPSHOT.signals){assert.ok(signal.matches>=0);assert.ok(signal.matches<=(KNOWLEDGE_DEMAND_SNAPSHOT.areas.find(a=>a.id===signal.area)?.questions??-1));}

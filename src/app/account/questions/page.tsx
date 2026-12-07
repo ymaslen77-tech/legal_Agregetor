@@ -19,7 +19,7 @@ export default async function AccountQuestionsPage(){
     <div><QuestionModal sourcePage="/account/questions/" label="Задать вопрос юристу бесплатно"/></div>
     {questions===null?<p role="alert">Не удалось загрузить вопросы. Попробуйте позже.</p>:questions.length===0?<p>Нет вопросов, отправленных из этой учётной записи. Старые вопросы не присваиваются автоматически по адресу почты.</p>:questions.map(question=><article key={question.id} className="rounded-lg border border-line bg-white p-5">
       <h2 className="text-xl font-semibold">{question.title}</h2><p className="mt-2 text-sm text-zinc-600">{new Intl.DateTimeFormat("ru-RU").format(question.createdAt)} · {questionProgress(question.status,question.qualityStatus,question.answers.length)}</p>
-      {question.answers.map(answer=><div key={answer.id} className="mt-4 border-t border-line pt-4"><p className="text-sm font-semibold">{answer.authorType==="ADMIN_ASSISTED"?"Ответ подготовлен редакцией при участии юриста":`Юрист: ${answer.lawyer.firstName} ${answer.lawyer.lastName}`}</p><p className="mt-2 whitespace-pre-wrap text-sm leading-7">{answer.text}</p></div>)}
+      {question.status==="PUBLISHED"&&question.qualityStatus==="APPROVED"?question.answers.map(answer=><div key={answer.id} className="mt-4 border-t border-line pt-4"><p className="text-sm font-semibold">{answer.authorType==="ADMIN_ASSISTED"?"Ответ подготовлен редакцией при участии юриста":`Юрист: ${answer.lawyer.firstName} ${answer.lawyer.lastName}`}</p><p className="mt-2 whitespace-pre-wrap text-sm leading-7">{answer.text}</p></div>):null}
     </article>)}
   </div>;
 }
