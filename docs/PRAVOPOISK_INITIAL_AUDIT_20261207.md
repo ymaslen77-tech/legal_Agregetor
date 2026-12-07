@@ -6,3 +6,9 @@ Read-only запросы Neon в импортированной БД pravopoisk_
 - QuestionModal: обычному вопросу не подставляется семейная тема.
 - Источники политики: https://www.garant.ru/company/disclaimer/ и https://developers.google.com/search/docs/fundamentals/creating-helpful-content подтверждены поиском. Не загружать авторские материалы без необходимых прав.
 - Остались правовой и лицензионный аудит Q&A, реестр тезисов, кластеризация, расширение поиска (полнотекстовое индексирование и релевантность), присутствие юристов, и production-проверка. PR #40 отдельно. Не считать текущий шаг полной разработкой.
+
+## 08.12.2026: implementation pilot
+- Existing search/SEO route CI on 068e6e9 succeeded. Ten title-pattern cohorts measured read-only across scoped services. Counts overlap; areas reuse historical counts, not a new full classification. No individual question text persisted.
+- Added versioned claim registry (one proposition, TK art.136 parts 6–8, checked 08.12.2026). Consultant and SudAct full text; Rostруд PDF extracted text, screenshot unavailable. GARANT direct access unavailable, indexed snippet not counted. Source-change dependency and freshness filter implemented; automated law-change ingestion NOT implemented.
+- Integrated original wage-schedule guidance into existing route, related question search, free-question widget on home and problem pages. No new competing canonical pages. Existing generators unchanged.
+- Additive nullable duty lease, verified active approved non-synthetic lawyer only, authenticated opt-in heartbeat 30s/TTL 90s, no-store public aggregate and no fake counts. New migration not applied. Browser/DB E2E and real free-question answer delivery not yet accepted. Production unchanged.

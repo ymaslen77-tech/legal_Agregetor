@@ -9,6 +9,7 @@ import {
   ShieldCheck
 } from "lucide-react";
 import { JsonLd } from "@/components/JsonLd";
+import {DutyLawyerWidget} from "@/components/qna/DutyLawyerWidget";
 import { NavigatorHero, SectionHeading } from "@/components/navigator/NavigatorBlocks";
 import { isAiNavigatorVisible } from "@/lib/ai/ai-navigator-visibility";
 import { faqJsonLd, legalServiceJsonLd, organizationJsonLd, websiteJsonLd } from "@/lib/jsonld";
@@ -123,6 +124,7 @@ export default async function HomePage() {
       <NavigatorHero aiNavigatorEnabled={aiNavigatorVisible} />
       <main>
         <SearchOutcomeSection />
+        <DutyLawyerWidget source="/"/>
         <LawyerReviewCtaSection />
         <ServiceStepsSection />
         <TrustSection />

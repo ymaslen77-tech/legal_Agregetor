@@ -33,6 +33,9 @@ jobs:
       - run: npm run test:labor
       - name: Verify knowledge search and query SEO
         run: npx tsx src/lib/knowledge-search.test.ts
+      - name: Verify claim and duty lifecycle
+        run: npx tsx src/lib/knowledge-platform.test.ts
+      - run: npm run prisma:generate
       - run: npm run typecheck
       - name: Upload full scenario acceptance matrix
         if: always()

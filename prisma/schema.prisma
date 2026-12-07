@@ -319,6 +319,7 @@ model Lawyer {
   blocked           Boolean      @default(false)
   profileStatus     LawyerProfileStatus @default(PENDING)
   consentToNotifications Boolean @default(true)
+  dutyAvailableUntil DateTime?
   createdAt         DateTime     @default(now())
   updatedAt         DateTime     @updatedAt
 
@@ -344,6 +345,7 @@ model Lawyer {
   @@index([slug])
   @@index([isVerified, rating])
   @@index([active, blocked, profileStatus])
+  @@index([dutyAvailableUntil])
 }
 
 model LawyerProfile {
